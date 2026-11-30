@@ -31,6 +31,12 @@ spec:
     chart: actualbudget
     helm:
       valuesObject:
+        # The data PVC is a Ceph RBD ReadWriteOnce volume. The chart default
+        # (RollingUpdate, maxSurge 100%) starts the new pod before the old one
+        # is gone, so the new pod can't attach the volume and sits in
+        # FailedAttachVolume. Recreate stops the old pod first.
+        strategy:
+          type: Recreate
         persistence:
           enabled: true
           existingClaim: budget-data-pvc
