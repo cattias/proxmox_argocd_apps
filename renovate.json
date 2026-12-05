@@ -5,7 +5,9 @@
     ":disableRateLimiting",
     ":configMigration"
   ],
-  "dependencyDashboardTitle": "Renovate Kiki Dashboard - K0s",
+  "dependencyDashboard": {
+    "title": "Renovate Kiki Dashboard - K0s"
+  },
   "rebaseWhen": "conflicted",
   "customManagers": [
     {
