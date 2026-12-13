@@ -29,7 +29,7 @@ spec:
             - name: TZ
               value: UTC
           name: bazarr
-          image: ghcr.io/linuxserver/bazarr:v1.6.2-ls376
+          image: ghcr.io/linuxserver/bazarr:v1.6.3-ls377
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 6767
