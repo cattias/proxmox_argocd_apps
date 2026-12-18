@@ -23,6 +23,12 @@ spec:
     targetRevision: 0.13.4
     chart: immich
     helm:
+      # Chart 0.13.4's values.schema.json points at the bjw-s common schema via
+      # an external https $ref. The Helm bundled in this Argo CD can't resolve
+      # external refs, so `helm template` fails ("external schema $ref
+      # resolution is not supported") before it renders anything. Skipping the
+      # schema check only drops that validation, not the rendering.
+      skipSchemaValidation: true
       valuesObject:
         controllers:
           main:
