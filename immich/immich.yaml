@@ -20,7 +20,7 @@ spec:
   project: default
   source:
     repoURL: oci://ghcr.io/immich-app/immich-charts/immich
-    targetRevision: 0.13.4
+    targetRevision: 0.14.0
     chart: immich
     helm:
       # Chart 0.13.4's values.schema.json points at the bjw-s common schema via
