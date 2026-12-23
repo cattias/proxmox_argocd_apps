@@ -14,7 +14,7 @@ spec:
         spec:
           containers:
             - name: renovate
-              image: renovate/renovate:45.49.11
+              image: renovate/renovate:45.49.12
               # Environment Variables
               env:
                 - name: LOG_LEVEL
