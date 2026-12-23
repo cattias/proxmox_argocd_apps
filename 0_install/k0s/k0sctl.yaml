@@ -9,44 +9,44 @@ spec:
       ssh:
         address: 192.168.178.175
         user: kiki
-        keyPath: /home/kiki/.ssh/id_ed25519
+        keyPath: /home/kiki/.ssh/id_ed25519_nodes
     - role: controller
       ssh:
         address: 192.168.178.199
         user: kiki
-        keyPath: /home/kiki/.ssh/id_ed25519
+        keyPath: /home/kiki/.ssh/id_ed25519_nodes
     - role: controller
       ssh:
         address: 192.168.178.196
         user: kiki
-        keyPath: /home/kiki/.ssh/id_ed25519
+        keyPath: /home/kiki/.ssh/id_ed25519_nodes
 
     # --- The Workers ---
     - role: worker
       ssh:
         address: 192.168.178.72
         user: kiki
-        keyPath: /home/kiki/.ssh/id_ed25519
+        keyPath: /home/kiki/.ssh/id_ed25519_nodes
     - role: worker
       ssh:
         address: 192.168.178.223
         user: kiki
-        keyPath: /home/kiki/.ssh/id_ed25519
+        keyPath: /home/kiki/.ssh/id_ed25519_nodes
     - role: worker
       ssh:
         address: 192.168.178.15
         user: kiki
-        keyPath: /home/kiki/.ssh/id_ed25519
+        keyPath: /home/kiki/.ssh/id_ed25519_nodes
     - role: worker
       ssh:
         address: 192.168.178.149
         user: kiki
-        keyPath: /home/kiki/.ssh/id_ed25519
+        keyPath: /home/kiki/.ssh/id_ed25519_nodes
     - role: worker
       ssh:
         address: 192.168.178.204
         user: kiki
-        keyPath: /home/kiki/.ssh/id_ed25519
+        keyPath: /home/kiki/.ssh/id_ed25519_nodes
 
   k0s:
     version: v1.37.4+k0s.0
