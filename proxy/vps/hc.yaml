@@ -5,7 +5,7 @@ metadata:
   namespace: vps
 spec:
   type: ExternalName
-  externalName: 91.98.236.199
+  externalName: 100.64.0.2
   ports:
     - protocol: TCP
       port: 80
