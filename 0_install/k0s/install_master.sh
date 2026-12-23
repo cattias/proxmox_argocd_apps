@@ -14,7 +14,10 @@ sudo apt update && sudo apt install -y cloud-init qemu-guest-agent && sudo apt u
 
 curl -fsSL https://tailscale.com/install.sh | sh
 # Masters
-sudo tailscale up --login-server=https://tailscale.attias.io --accept-dns=false --accept-routes=false --advertise-routes=192.168.178.0/24
+# The /32s (Traefik, jumpbox) keep both reachable from remote networks that also
+# use 192.168.178.0/24: the most specific route wins over the local LAN.
+# New routes must be approved on the VPS: headscale nodes approve-routes
+sudo tailscale up --login-server=https://tailscale.attias.io --accept-dns=false --accept-routes=false --advertise-routes=192.168.178.0/24,192.168.178.200/32,192.168.178.224/32
 # All
 sudo tailscale set --auto-update=true
 
