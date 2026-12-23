@@ -53,6 +53,13 @@ spec:
             library:
               existingClaim: immich-library-pvc
           configuration:
+            # Set here on purpose: since v4, settings saved in the web UI apply
+            # again unless this file sets them. An old saved model came back
+            # that way and emptied the search index. After changing the model,
+            # run Administration > Jobs > Smart Search > All.
+            machineLearning:
+              clip:
+                modelName: ViT-B-16-SigLIP2__webli
             trash:
               enabled: true
               days: 30
