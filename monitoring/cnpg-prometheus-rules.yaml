@@ -81,3 +81,105 @@ spec:
       for: 1m
       labels:
         severity: warning
+  # Is the database usable at all? (The rules above only cover slow or lagging ones.)
+  # "Working" = pod ready AND Postgres answers the exporter. Both are needed:
+  # cnpg_collector_up can keep its last value while an instance is down.
+  # critical and warning share one alertname on purpose, so Alertmanager's
+  # inhibit rule hides the warning while the critical one fires.
+  # New cluster: add a critical rule below and its name to the two regexes.
+  - name: cnpg-availability.rules
+    rules:
+    - alert: PostgresUnhealthy
+      annotations:
+        description: No working primary for immich-db in photos for 5 minutes. Apps using it are down.
+        summary: Database immich-db is down
+      expr: |-
+        (
+          count(
+            cnpg_pg_replication_in_recovery{namespace="photos", pod=~"immich-db-[0-9]+"} == 0
+            and on (namespace, pod) cnpg_collector_up == 1
+            and on (namespace, pod) kube_pod_status_ready{condition="true"} == 1
+          ) or vector(0)
+        ) == 0
+      for: 5m
+      labels:
+        severity: critical
+        namespace: photos
+        cluster: immich-db
+    - alert: PostgresUnhealthy
+      annotations:
+        description: No working primary for authentik-db in authentik for 5 minutes. Apps using it are down.
+        summary: Database authentik-db is down
+      expr: |-
+        (
+          count(
+            cnpg_pg_replication_in_recovery{namespace="authentik", pod=~"authentik-db-[0-9]+"} == 0
+            and on (namespace, pod) cnpg_collector_up == 1
+            and on (namespace, pod) kube_pod_status_ready{condition="true"} == 1
+          ) or vector(0)
+        ) == 0
+      for: 5m
+      labels:
+        severity: critical
+        namespace: authentik
+        cluster: authentik-db
+    - alert: PostgresUnhealthy
+      annotations:
+        description: No working primary for paperless-db in documents for 5 minutes. Apps using it are down.
+        summary: Database paperless-db is down
+      expr: |-
+        (
+          count(
+            cnpg_pg_replication_in_recovery{namespace="documents", pod=~"paperless-db-[0-9]+"} == 0
+            and on (namespace, pod) cnpg_collector_up == 1
+            and on (namespace, pod) kube_pod_status_ready{condition="true"} == 1
+          ) or vector(0)
+        ) == 0
+      for: 5m
+      labels:
+        severity: critical
+        namespace: documents
+        cluster: paperless-db
+    - alert: PostgresUnhealthy
+      annotations:
+        description: No working primary for vaultwarden-db in vaultwarden for 5 minutes. Apps using it are down.
+        summary: Database vaultwarden-db is down
+      expr: |-
+        (
+          count(
+            cnpg_pg_replication_in_recovery{namespace="vaultwarden", pod=~"vaultwarden-db-[0-9]+"} == 0
+            and on (namespace, pod) cnpg_collector_up == 1
+            and on (namespace, pod) kube_pod_status_ready{condition="true"} == 1
+          ) or vector(0)
+        ) == 0
+      for: 5m
+      labels:
+        severity: critical
+        namespace: vaultwarden
+        cluster: vaultwarden-db
+    - alert: PostgresUnhealthy
+      annotations:
+        description: Only {{ $value }} of 2 instances of {{ $labels.cluster }} are working. The database still runs, but without a standby.
+        summary: Database {{ $labels.cluster }} has lost an instance
+      expr: |-
+        count by (namespace, cluster) (
+          label_replace(
+            kube_pod_status_ready{condition="true", pod=~"(authentik|immich|paperless|vaultwarden)-db-[0-9]+"} == 1
+            and on (namespace, pod) cnpg_collector_up == 1,
+            "cluster", "$1", "pod", "(.+)-[0-9]+"
+          )
+        ) < 2
+      for: 15m
+      labels:
+        severity: warning
+    - alert: PostgresBackupTooOld
+      annotations:
+        description: "{{ $labels.cronjob }} has not succeeded for {{ $value | humanizeDuration }}. Old dumps are deleted after 7 days."
+        summary: No successful NFS dump for more than 36 hours
+      expr: |-
+        time() - max by (namespace, cronjob) (
+          kube_cronjob_status_last_successful_time{cronjob=~"daily-postgres-.+-nfs-backup"}
+        ) > 129600
+      for: 15m
+      labels:
+        severity: warning

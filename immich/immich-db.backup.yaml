@@ -15,7 +15,9 @@ spec:
           restartPolicy: OnFailure
           containers:
           - name: postgres-backup-runner
-            image: postgres:latest
+            # Same major as the database: a dump made by a newer pg_dump may not
+            # restore with the tools of the version we run.
+            image: postgres:18
             imagePullPolicy: Always
             
             env:
@@ -48,6 +50,9 @@ spec:
             command: ["/bin/bash", "-c"]
             args:
               - |
+                # Without pipefail, "pg_dump | gzip" only reports gzip's result, so a
+                # failed dump was logged as successful.
+                set -o pipefail
                 BACKUP_DIR="/mnt/nfs-backup"
                 TIMESTAMP=$(date +%Y%m%d_%H%M%S)
                 # Filename now includes the database name and uses .dump extension for Custom Format
@@ -72,10 +77,11 @@ spec:
                   
                 # Check the exit status of the pg_dump process
                 if [ $? -eq 0 ]; then
-                  echo "Backup successful! File saved to: ${BACKUP_DIR}/${FILENAME}"
+                  echo "Backup successful! File saved to: ${BACKUP_DIR}/${FILENAME} ($(du -h "${BACKUP_DIR}/${FILENAME}" | cut -f1))"
                   # You can add clean-up or notification steps here
                 else
                   echo "ERROR: pg_dump or gzip failed. Check database name and user permissions."
+                  rm -f "${BACKUP_DIR}/${FILENAME}"
                   exit 1
                 fi
 
