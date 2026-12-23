@@ -1,0 +1,169 @@
+# The Caddyfile is an easy way to configure your Caddy web server.
+#
+# Unless the file starts with a global options block, the first
+# uncommented line is always the address of your site.
+#
+# To use your own domain name (with automatic HTTPS), first make
+# sure your domain's A/AAAA DNS records are properly pointed to
+# this machine's public IP, then replace ":80" below with your
+# domain name.
+
+#:80 {
+#	# Set this path to your site's directory.
+#	root * /usr/share/caddy
+#
+#	# Enable the static file server.
+#	file_server
+#
+#	# Another common task is to set up a reverse proxy:
+#	# reverse_proxy localhost:8080
+#
+#	# Or serve a PHP site through php-fpm:
+#	# php_fastcgi localhost:9000
+#}
+
+{
+    # Global options block
+    log default {
+        output file /var/log/caddy/access.log
+        format json
+    }
+
+    servers {
+        trusted_proxies static 172.16.0.0/12 100.64.0.0/10
+    }
+}
+
+:80, :443 {
+    abort
+}
+
+# Fake public only internal shit
+http://glances.vps.attias.io {
+    bind 100.64.0.2
+    reverse_proxy localhost:61208
+}
+
+http://fail2banui.vps.attias.io {
+    bind 100.64.0.2
+    reverse_proxy localhost:8383
+}
+
+http://uptime.attias.io {
+    bind 100.64.0.2
+    reverse_proxy localhost:3001
+}
+
+http://hc.attias.io {
+    reverse_proxy localhost:8000 {
+        header_up X-Forwarded-Proto {header.X-Forwarded-Proto}
+        header_up Host {host}
+    }
+}
+
+http://status.attias.io {
+    bind 100.64.0.2
+    reverse_proxy localhost:3001
+}
+
+# Real public shit
+tailscale.attias.io {
+    log
+    reverse_proxy localhost:8880
+}
+
+status.kikiflix.eu {
+    log
+    reverse_proxy localhost:3001
+}
+
+wish.kikiflix.eu {
+    log
+    reverse_proxy https://192.168.178.200:443 {
+	header_up Host {host}
+        header_up X-Real-IP {remote_host}
+        header_up X-Forwarded-Proto {scheme}
+
+        transport http {
+            tls_insecure_skip_verify
+        }
+    }
+}
+
+kikiflix.eu {
+    log
+    reverse_proxy http://100.64.0.4:32400 {
+	header_up Host {host}
+        header_up X-Real-IP {remote_host}
+        header_up X-Forwarded-For {remote_host}
+        header_up X-Forwarded-Proto {scheme}
+    }
+}
+
+photos.attias.io {
+    log
+    reverse_proxy http://192.168.178.201:2283
+}
+
+vault.attias.io {
+    log
+    reverse_proxy https://192.168.178.200:443 {
+        header_up Host {host}
+        header_up X-Real-IP {remote_host}
+        header_up X-Forwarded-Proto {scheme}
+
+        transport http {
+            tls_insecure_skip_verify
+        }
+    }
+}
+
+hass.attias.io {
+    log
+    reverse_proxy http://192.168.178.188:8123 {
+        header_up Host {host}
+        header_up X-Real-IP {remote_host}
+        header_up X-Forwarded-For {remote_host}
+        header_up X-Forwarded-Proto {scheme}
+    }
+}
+
+authentik.attias.io {
+    log
+    reverse_proxy https://192.168.178.200:443 {
+	header_up Host {host}
+        header_up X-Real-IP {remote_host}
+        transport http {
+            tls_insecure_skip_verify
+        }
+    }
+}
+
+budget.attias.io {
+    log
+    reverse_proxy https://192.168.178.200:443 {
+        header_up Host {host}
+        header_up X-Real-IP {remote_host}
+        header_up X-Forwarded-Proto {scheme}
+
+        transport http {
+            tls_insecure_skip_verify
+        }
+    }
+}
+
+couchdb.attias.io {
+    log
+    reverse_proxy https://192.168.178.200:443 {
+        header_up Host {host}
+        header_up X-Real-IP {remote_host}
+        header_up X-Forwarded-Proto {scheme}
+
+        transport http {
+            tls_insecure_skip_verify
+        }
+    }
+}
+
+# Refer to the Caddy docs for more information:
+# https://caddyserver.com/docs/caddyfile

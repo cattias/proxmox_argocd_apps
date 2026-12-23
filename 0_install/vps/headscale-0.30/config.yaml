@@ -1,0 +1,79 @@
+# Headscale 0.30 version of ../headscale_config.yaml. NOT for 0.29.
+# Same behaviour; only removed/renamed keys changed. 0.30 refuses unknown keys.
+#
+# Dropped: grpc_*, acme_*, tls_* (Caddy does TLS), database.debug/gorm (defaults).
+# Renamed: disable_check_updates: false  -> check_updates: true
+#          ephemeral_node_inactivity_timeout -> node.ephemeral.inactivity_timeout
+#          derp.server.automatically_add_embedded_derp_region -> add_region_to_map
+#          derp.auto_update_enabled + update_frequency -> derp.refresh_interval
+server_url: https://tailscale.attias.io:443
+listen_addr: 0.0.0.0:8880
+metrics_listen_addr: 0.0.0.0:9090
+unix_socket: /var/run/headscale/headscale.sock
+unix_socket_permission: "0770"
+check_updates: true
+
+noise:
+  private_key_path: /var/lib/headscale/noise_private.key
+
+prefixes:
+  v4: 100.64.0.0/10
+  v6: fd7a:115c:a1e0::/48
+  allocation: sequential
+
+policy:
+  mode: file
+  path: /etc/headscale/acl.hujson
+
+log:
+  level: info
+  format: text
+
+node:
+  ephemeral:
+    inactivity_timeout: 30m
+
+derp:
+  server:
+    enabled: true
+    region_id: 999
+    region_code: "kikivps"
+    region_name: "Kiki Private Relay"
+    verify_clients: true
+    stun_listen_addr: "0.0.0.0:3478"
+    private_key_path: /var/lib/headscale/derp_server_private.key
+    add_region_to_map: true
+    ipv4: 91.98.236.199
+    ipv6: ""
+  # Keep this empty list: when unset, 0.30 adds Tailscale's public relays.
+  urls: []
+  paths: []
+  refresh_interval: 3h
+
+database:
+  type: sqlite
+  sqlite:
+    path: /var/lib/headscale/db.sqlite
+    write_ahead_log: true
+    wal_autocheckpoint: 1000
+
+dns:
+  magic_dns: true
+  base_domain: tsnet.attias.io
+  override_local_dns: false
+  nameservers:
+    global:
+      - 100.64.0.9
+      - 100.64.0.16
+    split:
+      attias.io:
+        - 100.64.0.9
+        - 100.64.0.16
+      kiki.home:
+        - 100.64.0.9
+        - 100.64.0.16
+  search_domains: []
+  extra_records: []
+
+logtail:
+  enabled: false

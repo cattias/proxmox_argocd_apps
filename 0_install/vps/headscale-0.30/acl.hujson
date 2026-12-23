@@ -1,0 +1,15 @@
+{
+  "acls": [
+    { "action": "accept", "src": ["*"], "dst": ["*:*"] }
+  ],
+  "ssh": [
+    {
+      "action": "accept",
+      "src": ["autogroup:member"],
+      // 0.30 rejects autogroup:member here and would not start.
+      // autogroup:self = only devices owned by the same headscale user.
+      "dst": ["autogroup:self", "autogroup:tagged"],
+      "users": ["root", "autogroup:nonroot"]
+    }
+  ]
+}
