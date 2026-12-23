@@ -14,3 +14,27 @@ spec:
           port: 80
   tls:
     certResolver: le
+---
+# Break-glass access: same Vaultwarden, but reached directly on Traefik
+# (192.168.178.200) from the LAN or tailnet, so it keeps working when the VPS
+# (Caddy/headscale) is down. Pi-hole's attias.io wildcard already resolves this
+# name, so do NOT add it to the VPS overrides in 05-custom-kiki.conf.
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: vault-local-router
+  namespace: vaultwarden
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - match: Host(`vault-local.attias.io`)
+      kind: Rule
+      middlewares:
+        - name: internal-only
+          namespace: traefik
+      services:
+        - name: vaultwarden
+          port: 80
+  tls:
+    certResolver: le
