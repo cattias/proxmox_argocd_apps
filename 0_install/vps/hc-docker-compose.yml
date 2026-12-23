@@ -1,0 +1,25 @@
+volumes:
+    db-data:
+
+services:
+  db:
+    image: postgres:16
+    restart: always
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    environment:
+      - POSTGRES_DB=$DB_NAME
+      - POSTGRES_PASSWORD=$DB_PASSWORD
+  web:
+    image: healthchecks/healthchecks:latest
+    restart: always
+    env_file:
+        - .env
+    ports:
+        - "127.0.0.1:8000:8000"
+        # To enable SMTP on port 2525, set SMTPD_PORT=2525 in .env
+        # and uncomment the following line:
+        # - "2525:2525"
+    depends_on:
+        - db
+
