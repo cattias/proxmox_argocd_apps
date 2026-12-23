@@ -1,0 +1,14 @@
+# Vaultwarden /data: rsa_key.pem (signs logins) and attachments.
+# Without it, every pod restart created a new key and logged out all devices.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: vaultwarden-data-pvc
+  namespace: vaultwarden
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: proxmox-ceph
+  resources:
+    requests:
+      storage: 5Gi

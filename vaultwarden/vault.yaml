@@ -35,6 +35,13 @@ spec:
           repository: vaultwarden/server
           tag: 1.38.0
         domain: "https://vault.attias.io"
+        # Keep the StatefulSet: once storage is set, the chart would otherwise
+        # switch to a Deployment. The PVC is in vault-data-pvc.yaml.
+        resourceType: StatefulSet
+        storage:
+          existingVolumeClaim:
+            claimName: vaultwarden-data-pvc
+            dataPath: /data
         database:
           type: postgresql
           existingSecret: "vaultwarden-db-app"
